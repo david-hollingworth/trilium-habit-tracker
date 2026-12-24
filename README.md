@@ -16,6 +16,44 @@ Everything is stored as ordinary Trilium notes and labels. There is no server, n
 
 ---
 
+## Screenshots
+
+### Habit Tracker Dashboard
+
+<img width="2628" height="1774" alt="image" src="https://github.com/user-attachments/assets/9ba65ec2-ce6f-43aa-938a-a7421e23adf7" />
+
+### Add a new habit
+
+Including setting a near miss percentage and a weekly target
+
+<img width="2234" height="632" alt="image" src="https://github.com/user-attachments/assets/b4802e45-7781-4c38-9147-a1108df88792" />
+
+### Pause a Habit
+
+<img width="2212" height="503" alt="image" src="https://github.com/user-attachments/assets/6c0e21cb-d616-4bba-a850-abd6d2a36518" />
+
+## Saving the current weather to the daily note:
+
+<img width="2564" height="1796" alt="image" src="https://github.com/user-attachments/assets/6ab2dd51-dfe3-4774-8233-5969d4e566ac" />
+
+<img width="2342" height="1648" alt="image" src="https://github.com/user-attachments/assets/b116914d-2814-41c9-9164-b2d9bb8e75aa" />
+
+<img width="1686" height="1456" alt="image" src="https://github.com/user-attachments/assets/1317f23d-4186-4bce-94ac-456cf6683967" />
+
+## Saving Mood / Stress / Energy to the daily note:
+
+<img width="2610" height="1788" alt="image" src="https://github.com/user-attachments/assets/e3e94e27-d446-4d44-b7b2-58f401302576" />
+
+<img width="1632" height="1318" alt="image" src="https://github.com/user-attachments/assets/88ef1805-d773-4812-bf98-8ea3ac5ba4ce" />
+
+## Heat Maps show Habit progress
+
+<img width="2538" height="1764" alt="image" src="https://github.com/user-attachments/assets/394e2c3e-6ebd-4d44-8dec-652e4b788aa5" />
+
+<img width="2618" height="932" alt="image" src="https://github.com/user-attachments/assets/0ba03a4a-7b35-45f1-9236-05c854130b28" />
+
+---
+
 ## Requirements
 
 - Trilium Notes (desktop or server). Developed and tested on the desktop app, version 0.108 (Trilium Next).
