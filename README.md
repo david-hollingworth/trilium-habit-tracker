@@ -56,7 +56,7 @@ Including setting a near miss percentage and a weekly target
 
 ## Requirements
 
-- Trilium Notes (desktop or server). Developed and tested on the desktop app, version 0.108 (Trilium Next).
+- Trilium Notes (desktop or server). Developed and tested on the desktop app, versions 0.108.0  to 0.109.0 (Trilium Next). Works on Trilium Notes app on Android.
 - Scripting must be allowed. Frontend scripts run in your own Trilium, so only paste scripts you trust. This one makes no network calls except to OpenWeatherMap, and only if you give it a key.
 - Optional: a free [OpenWeatherMap](https://openweathermap.org/api) API key, for the current-weather button and the "fill temperature and wind" shortcut.
 
