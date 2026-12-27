@@ -205,15 +205,31 @@
 
     /* Saves a captioned icon (PNG, sent by the page) ONCE per day note as an image attachment and returns an <img>. */
     function makeImg(n) {
-      const B = (typeof Buffer !== 'undefined') ? Buffer : require('buffer').Buffer;
+      // No require(): some hosts (the Android app) only whitelist certain modules and have no Buffer. Decode base64 ourselves when needed.
+      const bytes = b64 => {
+        if (typeof Buffer !== 'undefined') return Buffer.from(b64, 'base64');
+        const T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', L = {};
+        for (let i = 0; i < 64; i++) L[T.charAt(i)] = i;
+        const clean = b64.replace(/=+$/, ''), out = new Uint8Array(Math.floor(clean.length * 3 / 4));
+        let acc = 0, bits = 0, k = 0;
+        for (let i = 0; i < clean.length; i++) { acc = (acc << 6) | L[clean.charAt(i)]; bits += 6; if (bits >= 8) { bits -= 8; out[k++] = (acc >> bits) & 255; acc &= (1 << bits) - 1; } }
+        return out;
+      };
       const atts = (typeof n.getAttachments === 'function' ? n.getAttachments() : []).slice();
       const attr = v => esc(v).replace(/"/g, '&quot;');
-      return function (it) {
+      const fn = function (it) {
         if (!it || !/^wxc-[a-z0-9-]+\.png$/.test(String(it.title)) || !/^[A-Za-z0-9+\/=]+$/.test(String(it.b64))) throw new Error('badIcon');
-        let a = atts.find(x => x.title === it.title && x.role === 'image');
-        if (!a) { a = n.saveAttachment({ role: 'image', mime: 'image/png', title: it.title, content: B.from(it.b64, 'base64') }); atts.push(a); }
-        return '<img src="api/attachments/' + a.attachmentId + '/image/' + it.title + '" alt="' + attr(it.alt) + '">';
+        try {
+          let a = atts.find(x => x.title === it.title && x.role === 'image');
+          if (!a) { a = n.saveAttachment({ role: 'image', mime: 'image/png', title: it.title, content: bytes(it.b64) }); atts.push(a); }
+          return '<img src="api/attachments/' + a.attachmentId + '/image/' + it.title + '" alt="' + attr(it.alt) + '">';
+        } catch (e) {
+          fn.failed = (fn.failed || 0) + 1;                 // this host could not store the picture: keep the entry as text instead of losing it
+          fn.why = String(e && e.message || e).slice(0, 160);
+          return '<span>[' + esc(it.alt) + ']</span>';
+        }
       };
+      return fn;
     }
 
     if (op === 'journalGet') {
@@ -348,7 +364,7 @@
       if (!tiles.length) return { error: 'nothingSelected' };
       // a time line, then the captioned icon cards side by side underneath it
       placeInSlot(n, p.slot, '<p><strong>' + esc(p.time) + '</strong>' + (p.words ? ' - ' + esc(p.words) : '') + '</p><p>' + tiles.join(' ') + '</p>' + noteHtml(p.note));
-      return { ok: true, noteId: n.noteId };
+      return { ok: true, noteId: n.noteId, iconsFailed: img.failed || 0, why: img.why || '' };
     }
 
     if (op === 'moodEnsure') {
@@ -398,7 +414,7 @@
       if (energy !== null) rec.setLabel('vhEnergy', String(energy));
       if (emos.length) rec.setLabel('vhEmotions', JSON.stringify(emos));
       if (String(p.note || '').trim()) rec.setLabel('vhNote', String(p.note).trim().slice(0, 400));
-      return { ok: true, noteId: n.noteId, recordId: rec.noteId };
+      return { ok: true, noteId: n.noteId, recordId: rec.noteId, iconsFailed: img.failed || 0, why: img.why || '' };
     }
 
     return { error: 'unknownOp ' + op };
@@ -1668,7 +1684,7 @@
         const r = await be('moodSave', { date: mp.date, time: t, mood: mp.mood, stress: mp.stress, energy: mp.energy, emotions: sel.emotions, cards: cards, note: mp.note });
         if (r.error) throw new Error(r.error);
         mp.mood = mp.stress = mp.energy = null; mp.emotions = new Set(); mp.time = ''; mp.note = ''; mp.busy = false;
-        mp.status = 'Added to the day note for ' + dayLong(mp.date) + ' (' + t + ') and saved to the mood log.';
+        mp.status = 'Added to the day note for ' + dayLong(mp.date) + ' (' + t + ') and saved to the mood log.' + (r.iconsFailed ? ' This device could not store the icon pictures, so the choices were written as text (' + r.why + ').' : '');
         render();
       } catch (e) { mp.busy = false; setStatus('Failed: ' + (e && e.message || e)); }
     }
@@ -1816,7 +1832,7 @@
         const r = await be('journalWeatherIcons', payload);
         if (r.error) throw new Error(r.error);
         wp.conds = new Set(); wp.clouds = new Set(); wp.optical = new Set(); wp.cover = null; wp.temp = null; wp.wind = null; wp.time = ''; wp.note = '';
-        wp.status = 'Added to ' + slotName + ' Weather in the day note for ' + dayLong(wp.date) + ' (' + time + ').';
+        wp.status = 'Added to ' + slotName + ' Weather in the day note for ' + dayLong(wp.date) + ' (' + time + ').' + (r.iconsFailed ? ' This device could not store the icon pictures, so the choices were written as text (' + r.why + ').' : '');
         wp.busy = false; render();
       } catch (e) { wp.busy = false; setStatus('Failed: ' + (e && e.message || e)); }
     }
